@@ -435,15 +435,10 @@ function FarmToStoreStyles(): JSX.Element {
   padding: 18px 16px 36px;
   border-radius: 20px;
   overflow: visible;
-  color: #0f2740;
-  background:
-    radial-gradient(ellipse 80% 50% at 0% 0%, rgba(14, 165, 233, 0.08), transparent 50%),
-    radial-gradient(ellipse 60% 40% at 100% 0%, rgba(16, 185, 129, 0.06), transparent 45%),
-    linear-gradient(180deg, #f8fbfd 0%, #eef4f9 45%, #f5f8fb 100%);
-  border: 1px solid rgba(15, 60, 90, 0.1);
-  box-shadow:
-    0 1px 0 rgba(255,255,255,0.9) inset,
-    0 18px 48px rgba(15, 40, 70, 0.08);
+  color: #e8f4fc;
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 .farm-to-store::before {
   content: "";
@@ -557,8 +552,11 @@ function FarmToStoreStyles(): JSX.Element {
 }
 .farm-to-store th {
   position: sticky; top: 0; z-index: 5;
-  background: linear-gradient(180deg, #0f3a56 0%, #144866 100%);
-  text-transform: uppercase; letter-spacing: 0.05em; font-size: 10px; color: #e8f4fc;
+  background: rgba(255,255,255,0.2) !important;
+  text-transform: uppercase; letter-spacing: 0.05em; font-size: 10px;
+  color: #334155 !important;
+  border-bottom: 2px solid #e2e8f0;
+  box-shadow: 0 1px 0 #e2e8f0;
 }
 .farm-to-store tbody tr:nth-child(even) td { background: rgba(255,255,255,0.2); }
 .farm-to-store tbody tr:hover td { background: #f8fafc; }
@@ -612,7 +610,7 @@ function FarmToStoreStyles(): JSX.Element {
 .modal-card {
   width: min(720px, 100%); max-height: 90vh; overflow: auto;
   border-radius: 18px; padding: 18px 20px;
-  background: #ffffff;
+  background: rgba(255,255,255,0.94);
   border: 1px solid rgba(15, 70, 110, 0.14);
   box-shadow: 0 28px 70px rgba(15, 40, 70, 0.22);
   position: relative; z-index: 2147483001;
@@ -2441,7 +2439,7 @@ export default function ExportApp({
       right: { style: 'thin', color: { argb: 'FFB0C4D4' } },
     };
     const whiteBold: Partial<ExcelJS.Font> = { bold: true, color: { argb: 'FFFFFFFF' }, size: 11, name: 'Calibri' };
-    const titleFont: Partial<ExcelJS.Font> = { bold: true, color: { argb: 'FFFFFFFF' }, size: 16, name: 'Calibri' };
+    const titleFont: Partial<ExcelJS.Font> = { bold: true, color: { argb: 'FFFFFFFF' }, size: 18, name: 'Calibri' };
     const bodyFont: Partial<ExcelJS.Font> = { size: 10, name: 'Calibri', color: { argb: 'FF102030' } };
 
     const applyPrint = (ws: ExcelJS.Worksheet, cols: number) => {
@@ -2679,7 +2677,7 @@ export default function ExportApp({
       new Blob([buffer], {
         type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
       }),
-      `unity-export-report-${scope === 'full' ? 'complete' : activeTab}-${Date.now()}.xlsx`,
+      `NSPF-Export-Report-${scope === 'full' ? 'Complete-Flow' : activeTab}-${Date.now()}.xlsx`,
     );
     pushNotify(`Excel report downloaded (${scope === 'full' ? 'complete flow' : activeTab})`, 'success');
   };
@@ -2693,12 +2691,21 @@ export default function ExportApp({
     let y = 0;
 
     const drawHeader = (title: string, subtitle: string) => {
-      doc.setFillColor(15, 40, 55);
-      doc.rect(0, 0, pageWidth, 56, 'F');
-      doc.setTextColor(255, 255, 255);
-      doc.setFontSize(14);
+      doc.setFillColor(7, 24, 33);
+      doc.rect(0, 0, pageWidth, 64, 'F');
+      doc.setFillColor(14, 165, 233);
+      doc.rect(0, 60, pageWidth, 4, 'F');
+      doc.setTextColor(125, 217, 255);
+      doc.setFontSize(9);
       doc.setFont('helvetica', 'bold');
-      doc.text(title, margin, 24);
+      doc.text('NSPF EXPORT OPERATIONS', margin, 18);
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(15);
+      doc.text(title, margin, 36);
+      doc.setFontSize(9);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(180, 220, 240);
+      doc.text(subtitle || 'Official institutional report', margin, 50);
       doc.setFontSize(9);
       doc.setFont('helvetica', 'normal');
       doc.text(subtitle, margin, 40);
@@ -2921,17 +2928,421 @@ export default function ExportApp({
 
   return (
     <div className="app-shell">
+      <FarmToStoreStyles />
       <style data-uu-export-modal-global>{`
-        .rbac-topbar, .rbac-topbar-sticky, .rbac-module-nav, .topbar {
-          z-index: 40 !important;
-        }
-        body > [data-uu-export-modal],
-        body > .fts-modal-backdrop,
-        body > .modal-backdrop {
-          position: fixed !important;
-          inset: 0 !important;
-          z-index: 2147483646 !important;
-        }
+
+/* ===== Z-ORDER: Add modals always on top ===== */
+[data-uu-export-modal="1"],
+.fts-modal-backdrop,
+.modal-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  z-index: 2147483646 !important;
+  background: rgba(15, 30, 50, 0.55) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 16px !important;
+  margin: 0 !important;
+  pointer-events: auto !important;
+  isolation: isolate !important;
+}
+.fts-modal,
+.modal-card {
+  position: relative !important;
+  z-index: 2147483647 !important;
+  pointer-events: auto !important;
+  max-height: 90vh !important;
+  overflow: auto !important;
+}
+/* Keep chrome under modals */
+.topbar,
+.rbac-topbar,
+.rbac-topbar-sticky,
+.header,
+nav,
+.app-shell > header {
+  z-index: 40 !important;
+}
+
+
+
+/* ===== Original robust dark teal (classic export UI) ===== */
+.app-shell {
+  min-height: 100vh !important;
+  color: #e8f2fa !important;
+  background:
+    radial-gradient(circle at top, rgba(16, 79, 99, 0.7), transparent 38%),
+    linear-gradient(180deg, #071821 0%, #040d16 100%) !important;
+}
+.trade-dashboard,
+.farm-to-store,
+.contract-shell {
+  max-width: 1460px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding-left: 16px !important;
+  padding-right: 16px !important;
+  color: #e8f2fa !important;
+}
+.trade-dashboard .kpi-card,
+.fts-kpi,
+.trade-dashboard .panel,
+.trade-dashboard .table-panel,
+.trade-dashboard .chart-panel,
+.trade-dashboard .sidebar-panel,
+.contract-panel,
+.fts-panel,
+.fts-hero,
+.fts-stage,
+.farm-to-store .fts-kpi,
+.farm-to-store .fts-panel,
+.farm-to-store .fts-hero,
+.farm-to-store .fts-stage {
+  background: rgba(10, 23, 32, 0.92) !important;
+  border: 1px solid rgba(124, 196, 255, 0.16) !important;
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.22) !important;
+  color: #e8f2fa !important;
+  border-radius: 16px !important;
+  backdrop-filter: blur(10px) !important;
+}
+.fts-stage:hover, .trade-dashboard .kpi-card:hover {
+  border-color: rgba(125, 217, 255, 0.4) !important;
+}
+.fts-stage.active {
+  background: rgba(14, 90, 130, 0.45) !important;
+  border-color: rgba(125, 217, 255, 0.45) !important;
+}
+.trade-dashboard .kpi-card span,
+.trade-dashboard .kpi-card small,
+.fts-kpi span,
+.fts-sub,
+.panel-header small,
+.eyebrow {
+  color: #7dd9ff !important;
+  font-weight: 600 !important;
+}
+.trade-dashboard .kpi-card strong,
+.fts-kpi strong,
+.panel-header h3,
+.fts-panel-head h3,
+.fts-hero h2 {
+  color: #f1fbff !important;
+}
+.trade-dashboard .table-wrap,
+.farm-to-store .table-wrap,
+.app-shell .table-wrap,
+.shipment-table-scroll,
+.contract-table-wrap .table-wrap {
+  background: rgba(6, 17, 23, 0.85) !important;
+  border: 1px solid rgba(130, 188, 251, 0.14) !important;
+  border-radius: 12px !important;
+  overflow-x: auto !important;
+  overflow-y: auto !important;
+  max-height: min(52vh, 520px) !important;
+}
+.table-wrap table, .farm-to-store table {
+  background: transparent !important;
+  color: #e8f2fa !important;
+}
+.table-wrap th,
+.farm-to-store th,
+.table-wrap thead th {
+  background: rgba(12, 27, 36, 0.96) !important;
+  color: #9ad7ff !important;
+  border-bottom: 1px solid rgba(156, 204, 236, 0.2) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding: 10px 12px !important;
+}
+.table-wrap td, .farm-to-store td {
+  background: transparent !important;
+  color: #e4f2fc !important;
+  border-bottom: 1px solid rgba(156, 204, 236, 0.08) !important;
+  padding: 9px 12px !important;
+  font-size: 12px !important;
+}
+.table-wrap tbody tr:nth-child(even) td {
+  background: rgba(255, 255, 255, 0.03) !important;
+}
+.table-wrap tbody tr:hover td {
+  background: rgba(125, 217, 255, 0.08) !important;
+}
+.pill, .status-pill {
+  background: rgba(127, 203, 255, 0.12) !important;
+  color: #9ad7ff !important;
+  border: 1px solid rgba(127, 203, 255, 0.2) !important;
+  font-weight: 700 !important;
+}
+.fts-filters select, .fts-filters input,
+.controls input, .controls select {
+  background: rgba(9, 18, 26, 0.9) !important;
+  border: 1px solid rgba(140, 197, 255, 0.18) !important;
+  color: #e8f2fa !important;
+}
+.fts-modal, .modal-card {
+  background: rgba(10, 22, 32, 0.96) !important;
+  border: 1px solid rgba(130, 188, 251, 0.22) !important;
+  color: #e8f2fa !important;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.45) !important;
+}
+.fts-modal h3, .modal-header h3 { color: #7dd9ff !important; }
+.fts-field input, .fts-field select, .fts-field textarea,
+.modal-card input, .modal-card select, .modal-card textarea {
+  background: rgba(6, 17, 23, 0.95) !important;
+  border: 1px solid rgba(140, 197, 255, 0.18) !important;
+  color: #e8f2fa !important;
+}
+.primary-button, .primary-btn {
+  background: linear-gradient(135deg, #10b981, #2563eb) !important;
+  color: #ffffff !important;
+  border: none !important;
+  font-weight: 700 !important;
+}
+.secondary-button, .ghost-button {
+  background: rgba(14, 31, 39, 0.9) !important;
+  color: #9ad7ff !important;
+  border: 1px solid rgba(130, 188, 251, 0.2) !important;
+}
+.farm-to-store {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #e8f2fa !important;
+}
+.topbar, .rbac-topbar, .rbac-topbar-sticky {
+  background: rgba(7, 18, 26, 0.92) !important;
+  border-bottom: 1px solid rgba(130, 188, 251, 0.14) !important;
+  color: #e8f2fa !important;
+}
+/* ===== Stacked cards + side margins (exact Farm→Store pattern) ===== */
+.trade-dashboard,
+.farm-to-store {
+  max-width: 1460px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding-left: 16px !important;
+  padding-right: 16px !important;
+  box-sizing: border-box;
+  overflow-x: hidden !important;
+}
+.trade-dashboard .kpi-grid,
+.fts-kpi-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)) !important;
+  gap: 10px !important;
+  margin: 0 0 16px !important;
+}
+.trade-dashboard .kpi-card,
+.fts-kpi {
+  border-radius: 14px !important;
+  padding: 12px 14px !important;
+  background: rgba(255,255,255,0.2) !important;
+  border: 1px solid rgba(15, 70, 110, 0.1) !important;
+  box-shadow: 0 6px 18px rgba(15, 40, 70, 0.05) !important;
+  color: #0b2540 !important;
+}
+.trade-dashboard .kpi-card span,
+.fts-kpi span {
+  display: block;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #5a7a94 !important;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+.trade-dashboard .kpi-card strong,
+.fts-kpi strong {
+  font-size: 1.15rem !important;
+  color: #0b2540 !important;
+}
+.trade-dashboard .kpi-card small {
+  display: block;
+  margin-top: 4px;
+  color: #5a7a94 !important;
+  font-size: 11px;
+}
+.trade-dashboard .charts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.trade-dashboard .panel,
+.trade-dashboard .table-panel,
+.trade-dashboard .chart-panel,
+.trade-dashboard .sidebar-panel,
+.contract-panel,
+.fts-panel {
+  background: rgba(255,255,255,0.2) !important;
+  border: 1px solid rgba(15, 70, 110, 0.12) !important;
+  border-radius: 16px !important;
+  padding: 14px 16px !important;
+  box-shadow: 0 8px 28px rgba(15, 40, 70, 0.06) !important;
+  color: #0f2740 !important;
+  overflow: hidden !important; /* card clips; table scrolls inside */
+}
+.trade-dashboard .layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+  gap: 14px;
+  align-items: start;
+  margin-bottom: 24px;
+  max-width: 100%;
+  overflow: hidden;
+}
+@media (max-width: 980px) {
+  .trade-dashboard .layout { grid-template-columns: 1fr; }
+}
+.trade-dashboard .table-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
+  gap: 12px;
+}
+.trade-dashboard .table-panel .controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  flex-shrink: 0;
+}
+.trade-dashboard .table-panel .table-wrap,
+.trade-dashboard .table-wrap {
+  flex: 1 1 auto;
+  min-height: 240px;
+  max-height: min(52vh, 520px) !important;
+  overflow-x: auto !important;
+  overflow-y: auto !important;
+  border-radius: 14px !important;
+  border: 1px solid #e2e8f0 !important;
+  background: rgba(255,255,255,0.2) !important;
+  overscroll-behavior: contain;
+  margin: 0 !important;
+}
+.trade-dashboard .table-wrap table {
+  width: max-content !important;
+  min-width: 100%;
+  border-collapse: collapse !important;
+  background: rgba(255,255,255,0.2) !important;
+}
+.trade-dashboard .table-wrap th,
+.trade-dashboard .table-wrap td {
+  padding: 9px 11px !important;
+  font-size: 12px !important;
+  background: rgba(255,255,255,0.2) !important;
+  color: #0f172a !important;
+  border-bottom: 1px solid #eef2f6 !important;
+}
+.trade-dashboard .table-wrap thead th {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: rgba(255,255,255,0.2) !important;
+  color: #334155 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 10px !important;
+  border-bottom: 2px solid #e2e8f0 !important;
+}
+.trade-dashboard .panel-header,
+.trade-dashboard .panel-header h3,
+.trade-dashboard .panel-header small {
+  color: #0b2540 !important;
+}
+.trade-dashboard .panel-header small { color: #5a7a94 !important; }
+
+/* ===== All tables match Farm→Store white table ===== */
+.table-wrap,
+.shipment-table-scroll,
+.contract-table-wrap .table-wrap,
+.contract-panel .table-wrap,
+.app-shell .table-wrap {
+  overflow: auto !important;
+  max-height: min(62vh, 640px);
+  min-height: 220px;
+  border-radius: 14px !important;
+  border: 1px solid #e2e8f0 !important;
+  background: rgba(255,255,255,0.2) !important;
+  -webkit-overflow-scrolling: touch;
+}
+.table-wrap table,
+.shipment-table-scroll table,
+.contract-table-wrap table,
+.app-shell .table-wrap table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: collapse !important;
+  border-spacing: 0 !important;
+  background: rgba(255,255,255,0.2) !important;
+  color: #0f172a !important;
+}
+.table-wrap th,
+.table-wrap td,
+.shipment-table-scroll th,
+.shipment-table-scroll td,
+.contract-table-wrap th,
+.contract-table-wrap td,
+.app-shell .table-wrap th,
+.app-shell .table-wrap td {
+  padding: 9px 11px !important;
+  font-size: 12px !important;
+  text-align: left !important;
+  white-space: nowrap;
+  border-bottom: 1px solid #eef2f6 !important;
+  color: #0f172a !important;
+  background: rgba(255,255,255,0.2) !important;
+}
+.table-wrap thead th,
+.table-wrap th,
+.shipment-table-scroll thead th,
+.contract-table-wrap thead th,
+.app-shell .table-wrap thead th {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: rgba(255,255,255,0.2) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 10px !important;
+  font-weight: 700;
+  color: #334155 !important;
+  border-bottom: 2px solid #e2e8f0 !important;
+  box-shadow: 0 1px 0 #e2e8f0 !important;
+}
+.table-wrap tbody tr:nth-child(even) td,
+.shipment-table-scroll tbody tr:nth-child(even) td {
+  background: rgba(255,255,255,0.2) !important;
+}
+.table-wrap tbody tr:hover td,
+.shipment-table-scroll tbody tr:hover td,
+.contract-table-wrap tbody tr:hover td {
+  background: #f8fafc !important;
+}
+/* status pills like farm-store */
+.table-wrap .status-pill,
+.table-wrap .pill,
+.contract-panel .status-pill {
+  display: inline-flex;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
       `}</style>
       <header className="topbar">
         <div className="brand-block">
